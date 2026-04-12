@@ -1,0 +1,746 @@
+﻿<div class=""></div><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vinetra.AI — Train Smarter · For Every Athlete</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     ONBOARDING WIZARD (5 Steps)
+═══════════════════════════════════════ -->
+<div class="overlay" id="onboarding" style="align-items:center;">
+  <div class="ob-wizard">
+    <div class="ob-progress">
+      <div class="ob-progress-step active" id="prog-1"></div>
+      <div class="ob-progress-step" id="prog-2"></div>
+      <div class="ob-progress-step" id="prog-3"></div>
+      <div class="ob-progress-step" id="prog-4"></div>
+      <div class="ob-progress-step" id="prog-5"></div>
+    </div>
+
+    <!-- Step 1: Basic Info -->
+    <div class="ob-step active" id="ob-step-1">
+      <div class="ob-step-num">Step 1 of 5</div>
+      <div class="ob-step-title">Welcome to Vinetra<span style="color:var(--green)">.</span>AI</div>
+      <div class="ob-step-sub">Built for every athlete — regardless of ability.</div>
+      <div class="field"><label class="field-label">Your Name</label><input class="field-inp" id="ob-name" placeholder="e.g. Arjun Singh"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div class="field"><label class="field-label">Age</label><input class="field-inp" id="ob-age" type="number" placeholder="20"/></div>
+        <div class="field"><label class="field-label">Weight (kg)</label><input class="field-inp" id="ob-weight" type="number" placeholder="65"/></div>
+        <div class="field"><label class="field-label">Height (cm)</label><input class="field-inp" id="ob-height" type="number" placeholder="175"/></div>
+      </div>
+      <div class="ob-nav single"><button class="btn btn-primary" onclick="nextStep(1)">Continue →</button></div>
+    </div>
+
+    <!-- Step 2: Physique -->
+    <div class="ob-step" id="ob-step-2">
+      <div class="ob-step-num">Step 2 of 5</div>
+      <div class="ob-step-title">Your Physique</div>
+      <div class="ob-step-sub">Help us understand your body type and fitness level</div>
+      <div class="field-label" style="margin-bottom:10px;">Body Type</div>
+      <div class="option-grid">
+        <div class="option-card" onclick="selectOption('bodyType','Slim',this)"><div class="opt-icon">🏃</div><div class="opt-label">Slim</div><div class="opt-desc">Lean build</div></div>
+        <div class="option-card" onclick="selectOption('bodyType','Average',this)"><div class="opt-icon">🧍</div><div class="opt-label">Average</div><div class="opt-desc">Balanced</div></div>
+        <div class="option-card" onclick="selectOption('bodyType','Athletic',this)"><div class="opt-icon">💪</div><div class="opt-label">Athletic</div><div class="opt-desc">Muscular</div></div>
+        <div class="option-card" onclick="selectOption('bodyType','Heavy',this)"><div class="opt-icon">🏋️</div><div class="opt-label">Heavy</div><div class="opt-desc">Powerlifter</div></div>
+      </div>
+      <div class="field-label" style="margin-bottom:10px;">Current Fitness Level</div>
+      <div class="option-grid">
+        <div class="option-card" onclick="selectOption('fitnessLevel','Sedentary',this)"><div class="opt-icon">🛋️</div><div class="opt-label">Sedentary</div><div class="opt-desc">Little activity</div></div>
+        <div class="option-card" onclick="selectOption('fitnessLevel','Light',this)"><div class="opt-icon">🚶</div><div class="opt-label">Light</div><div class="opt-desc">1-2x/week</div></div>
+        <div class="option-card" onclick="selectOption('fitnessLevel','Moderate',this)"><div class="opt-icon">🏃</div><div class="opt-label">Moderate</div><div class="opt-desc">3-4x/week</div></div>
+        <div class="option-card" onclick="selectOption('fitnessLevel','Active',this)"><div class="opt-icon">🔥</div><div class="opt-label">Very Active</div><div class="opt-desc">5+/week</div></div>
+      </div>
+      <div class="field"><label class="field-label">Training Experience</label>
+        <select class="field-select" id="ob-experience">
+          <option value="none">Never trained seriously</option>
+          <option value="<1year">Less than 1 year</option>
+          <option value="1-3years">1-3 years</option>
+          <option value="3+years">3+ years</option>
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Any Injuries? (Optional)</label><input class="field-inp" id="ob-injuries" placeholder="e.g. Knee issue, back pain..."/></div>
+      <div class="ob-nav">
+        <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Sport -->
+    <div class="ob-step" id="ob-step-3">
+      <div class="ob-step-num">Step 3 of 5</div>
+      <div class="ob-step-title">Your Sport</div>
+      <div class="ob-step-sub">Select your primary sport and training goals</div>
+      <div class="field-label" style="margin-bottom:10px;">Primary Sport</div>
+
+      <div class="sport-section-label">Mainstream Sports</div>
+      <div class="sport-grid" id="sport-grid">
+        <div class="sport-card selected" onclick="selectSport('Cricket',this)"><div class="sport-icon">🏏</div><div class="sport-name">Cricket</div></div>
+        <div class="sport-card" onclick="selectSport('Football',this)"><div class="sport-icon">⚽</div><div class="sport-name">Football</div></div>
+        <div class="sport-card" onclick="selectSport('Basketball',this)"><div class="sport-icon">🏀</div><div class="sport-name">Basketball</div></div>
+        <div class="sport-card" onclick="selectSport('Tennis',this)"><div class="sport-icon">🎾</div><div class="sport-name">Tennis</div></div>
+        <div class="sport-card" onclick="selectSport('Badminton',this)"><div class="sport-icon">🏸</div><div class="sport-name">Badminton</div></div>
+        <div class="sport-card" onclick="selectSport('Hockey',this)"><div class="sport-icon">🏑</div><div class="sport-name">Hockey</div></div>
+        <div class="sport-card" onclick="selectSport('Athletics',this)"><div class="sport-icon">🏃‍♂️</div><div class="sport-name">Athletics</div></div>
+        <div class="sport-card" onclick="selectSport('Swimming',this)"><div class="sport-icon">🏊</div><div class="sport-name">Swimming</div></div>
+        <div class="sport-card" onclick="selectSport('Gym',this)"><div class="sport-icon">🏋️</div><div class="sport-name">Gym/Fitness</div></div>
+      </div>
+
+      <div class="sport-section-label">♿ Para Sports</div>
+      <div class="sport-grid">
+        <div class="sport-card para-sport" onclick="selectSport('Wheelchair Cricket',this)"><div class="sport-icon">🏏</div><div class="sport-name">Wheelchair Cricket</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Para-Athletics',this)"><div class="sport-icon">🏃</div><div class="sport-name">Para-Athletics</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Boccia',this)"><div class="sport-icon">🎯</div><div class="sport-name">Boccia</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Blind Cricket',this)"><div class="sport-icon">🏏</div><div class="sport-name">Blind Cricket</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Sitting Volleyball',this)"><div class="sport-icon">🏐</div><div class="sport-name">Sitting Volleyball</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Para-Swimming',this)"><div class="sport-icon">🏊</div><div class="sport-name">Para-Swimming</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Goalball',this)"><div class="sport-icon">⚽</div><div class="sport-name">Goalball</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Para-Badminton',this)"><div class="sport-icon">🏸</div><div class="sport-name">Para-Badminton</div></div>
+        <div class="sport-card para-sport" onclick="selectSport('Wheelchair Basketball',this)"><div class="sport-icon">🏀</div><div class="sport-name">WC Basketball</div></div>
+      </div>
+
+      <div class="field"><label class="field-label">Skill Level</label>
+        <select class="field-select" id="ob-skill">
+          <option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Professional</option>
+        </select>
+      </div>
+      <div class="field-label" style="margin-bottom:10px;">What's your goal?</div>
+      <div class="goal-grid">
+        <div class="goal-card" onclick="selectGoal('technique',this)"><div class="goal-icon">🎯</div><div class="goal-text">Improve my technique</div></div>
+        <div class="goal-card" onclick="selectGoal('fitness',this)"><div class="goal-icon">💪</div><div class="goal-text">Build fitness & strength</div></div>
+        <div class="goal-card" onclick="selectGoal('compete',this)"><div class="goal-icon">🏆</div><div class="goal-text">Compete professionally</div></div>
+        <div class="goal-card" onclick="selectGoal('para-national',this)"><div class="goal-icon">🥇</div><div class="goal-text">Represent at Para Nationals</div></div>
+        <div class="goal-card" onclick="selectGoal('fun',this)"><div class="goal-icon">😊</div><div class="goal-text">Just for fun & health</div></div>
+      </div>
+      <div class="ob-nav">
+        <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Para Profile (NEW) -->
+    <div class="ob-step" id="ob-step-4">
+      <div class="ob-step-num">Step 4 of 5</div>
+      <div class="ob-step-title">Athlete Profile</div>
+      <div class="ob-step-sub">Help us personalise coaching for your needs</div>
+
+      <div class="para-info-banner">
+        <div class="banner-title">♿ Para Athlete Support</div>
+        <div class="banner-text">Vinetra.AI adapts angle benchmarks, drills, nutrition plans and coaching to your specific disability category and classification — just like a specialist para coach would.</div>
+      </div>
+
+      <div class="field-label" style="margin-bottom:10px;">Do you have a disability or impairment?</div>
+      <div class="para-category-grid">
+        <div class="para-card" onclick="selectParaCategory('Physical Impairment',this)"><div class="opt-icon">♿</div><div class="opt-label">Physical</div><div class="opt-desc">Limb difference, mobility</div></div>
+        <div class="para-card" onclick="selectParaCategory('Visual Impairment',this)"><div class="opt-icon">👁️</div><div class="opt-label">Visual</div><div class="opt-desc">Low vision, blind</div></div>
+        <div class="para-card" onclick="selectParaCategory('Hearing Impairment',this)"><div class="opt-icon">🦻</div><div class="opt-label">Hearing</div><div class="opt-desc">Hard of hearing, deaf</div></div>
+        <div class="para-card" onclick="selectParaCategory('Intellectual Disability',this)"><div class="opt-icon">🧠</div><div class="opt-label">Intellectual</div><div class="opt-desc">ID classification</div></div>
+      </div>
+
+      <div id="classification-field" class="classification-field">
+        <div class="field">
+          <label class="field-label">Sport Classification (Optional)</label>
+          <input class="field-inp" id="ob-classification" placeholder="e.g. T54, B1, SH1, WC1..."/>
+          <div class="api-note">Your Paralympic/Para classification helps us set the correct movement benchmarks.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">Assistive Equipment Used (Optional)</label>
+          <input class="field-inp" id="ob-equipment" placeholder="e.g. Wheelchair, prosthetic leg, guide runner..."/>
+        </div>
+      </div>
+
+      <button class="no-para-btn" onclick="skipParaStep()">I don't have a disability — skip this step</button>
+
+      <div class="ob-nav" style="margin-top:14px;">
+        <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(4)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 5: API Key -->
+    <div class="ob-step" id="ob-step-5">
+      <div class="ob-step-num">Step 5 of 5</div>
+      <div class="ob-step-title">AI Coach Setup</div>
+      <div class="ob-step-sub">Optional: Add your Groq API key for AI coaching</div>
+      <div class="card" style="margin-bottom:14px;border-color:var(--green-dim);">
+        <div class="card-shine"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div style="width:44px;height:44px;background:var(--green-subtle);border:1px solid var(--green-dim);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🤖</div>
+          <div><div style="font-family:'Poppins',sans-serif;font-weight:700;font-size:0.95rem;">Vinetra AI Coach</div><div style="font-size:0.72rem;color:var(--text-dim);">Powered by Groq · Free & fast · Para-aware</div></div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.6;">One key powers everything — chat coaching (adapted for your disability category), AI video form analysis <strong style="color:var(--green)">with joint angle detection</strong>, and sport-specific para drills. Get it free at <span style="color:var(--green)">console.groq.com</span>.</div>
+      </div>
+      <div class="field">
+        <label class="field-label">Groq API Key</label>
+        <input class="field-inp" id="ob-groq-key" type="password" placeholder="gsk_..."/>
+        <div class="api-note">Free at <span style="color:var(--green)">console.groq.com</span> · Powers chat, vision & angle-based analysis 🚀</div>
+      </div>
+      <div class="ob-nav">
+        <button class="btn btn-ghost" onclick="prevStep(5)">← Back</button>
+        <button class="btn btn-primary" onclick="completeOnboarding()">Start Training 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PROFILE EDIT (includes para fields)
+═══════════════════════════════════════ -->
+<div class="overlay hidden" id="profile-overlay">
+  <div class="sheet" style="max-height:85vh;overflow-y:auto;">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Edit Profile</div>
+    <div class="sheet-sub">Update your athlete details.</div>
+    <div class="field"><label class="field-label">Name</label><input class="field-inp" id="pr-name"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="field"><label class="field-label">Age</label><input class="field-inp" id="pr-age" type="number"/></div>
+      <div class="field"><label class="field-label">Weight (kg)</label><input class="field-inp" id="pr-weight" type="number"/></div>
+      <div class="field"><label class="field-label">Height (cm)</label><input class="field-inp" id="pr-height" type="number"/></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field"><label class="field-label">Body Type</label>
+        <select class="field-select" id="pr-bodyType">
+          <option value="Slim">Slim</option><option value="Average">Average</option><option value="Athletic">Athletic</option><option value="Heavy">Heavy</option>
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Fitness Level</label>
+        <select class="field-select" id="pr-fitnessLevel">
+          <option value="Sedentary">Sedentary</option><option value="Light">Light</option><option value="Moderate">Moderate</option><option value="Active">Very Active</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field"><label class="field-label">Primary Sport</label>
+        <select class="field-select" id="pr-sport">
+          <optgroup label="Mainstream Sports">
+            <option value="Cricket">🏏 Cricket</option><option value="Football">⚽ Football</option><option value="Basketball">🏀 Basketball</option>
+            <option value="Tennis">🎾 Tennis</option><option value="Badminton">🏸 Badminton</option><option value="Hockey">🏑 Hockey</option>
+            <option value="Athletics">🏃‍♂️ Athletics</option><option value="Swimming">🏊 Swimming</option><option value="Gym">🏋️ Gym/Fitness</option>
+          </optgroup>
+          <optgroup label="Para Sports">
+            <option value="Wheelchair Cricket">♿🏏 Wheelchair Cricket</option>
+            <option value="Para-Athletics">♿🏃 Para-Athletics</option>
+            <option value="Boccia">♿🎯 Boccia</option>
+            <option value="Blind Cricket">♿🏏 Blind Cricket</option>
+            <option value="Sitting Volleyball">♿🏐 Sitting Volleyball</option>
+            <option value="Para-Swimming">♿🏊 Para-Swimming</option>
+            <option value="Goalball">♿⚽ Goalball</option>
+            <option value="Para-Badminton">♿🏸 Para-Badminton</option>
+            <option value="Wheelchair Basketball">♿🏀 WC Basketball</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Skill Level</label>
+        <select class="field-select" id="pr-skill">
+          <option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Professional</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label class="field-label">Training Goal</label>
+      <select class="field-select" id="pr-goal">
+        <option value="technique">🎯 Improve technique</option><option value="fitness">💪 Build fitness & strength</option>
+        <option value="compete">🏆 Compete professionally</option><option value="para-national">🥇 Represent at Para Nationals</option>
+        <option value="fun">😊 Just for fun & health</option>
+      </select>
+    </div>
+    <div class="divider"></div>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--para);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">♿ Para Athlete Settings</div>
+    <div class="field"><label class="field-label">Disability Category</label>
+      <select class="field-select" id="pr-paraCategory">
+        <option value="">None / Prefer not to say</option>
+        <option value="Physical Impairment">Physical Impairment</option>
+        <option value="Visual Impairment">Visual Impairment</option>
+        <option value="Hearing Impairment">Hearing Impairment</option>
+        <option value="Intellectual Disability">Intellectual Disability</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field"><label class="field-label">Classification</label><input class="field-inp" id="pr-classification" placeholder="e.g. T54, B1..."/></div>
+      <div class="field"><label class="field-label">Assistive Equipment</label><input class="field-inp" id="pr-paraEquipment" placeholder="e.g. Wheelchair..."/></div>
+    </div>
+    <div class="divider"></div>
+    <div class="field"><label class="field-label">Groq API Key</label><input class="field-inp" id="pr-groq-key" type="password" placeholder="gsk_..."/><div class="api-note">Free at console.groq.com · Powers chat & video analysis 🚀</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+      <button class="btn btn-ghost" onclick="closeProfile()">Cancel</button>
+      <button class="btn btn-primary" onclick="updateProfile()">Save</button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-ghost" onclick="resetApp()" style="color:var(--red);border-color:rgba(255,82,82,0.3);">Reset All Data</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MENTOR PLAYER ANALYSIS (overlay)
+═══════════════════════════════════════ -->
+<div class="overlay hidden mp-overlay" id="mentor-player-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="mp-header">
+      <div>
+        <div class="mp-title" id="mp-name">Player Analysis</div>
+        <div class="mp-sub" id="mp-meta">—</div>
+      </div>
+      <button class="mp-close" onclick="closeMentorPlayer()" title="Close">✕</button>
+    </div>
+    <div class="divider" style="margin:12px 0;"></div>
+
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-shine"></div>
+      <div class="card-title">Aspect progress (click to view trend)</div>
+      <div id="mp-aspects"></div>
+      <div class="mp-sparkline">
+        <svg viewBox="0 0 300 44" preserveAspectRatio="none">
+          <polyline id="mp-line" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+        </svg>
+        <div class="mp-sparkline-meta">
+          <span id="mp-trend-left">Oldest</span>
+          <span id="mp-trend-right">Latest</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost" onclick="toast('Demo: export report coming soon')">Export report (demo)</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo"><div class="logo-dot"></div>Vinetra<span style="color:var(--text-dim)">.</span>AI</div>
+  <div class="header-right">
+    <div class="sport-pill" id="sport-pill">🏏 Cricket</div>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+      <svg id="theme-icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <svg id="theme-icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+    </button>
+    <div class="profile-btn" id="profile-btn" onclick="openProfile()">A</div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: DASHBOARD ═══ -->
+<div class="screen active" id="screen-dashboard">
+  <div class="section-label" id="greeting">Hey, Athlete 👋</div>
+  <div class="section-sub">Your performance snapshot</div>
+
+  <!-- Para Banner (shown only for para athletes) -->
+  <div id="para-dashboard-banner" style="display:none;margin-bottom:14px;">
+    <div class="card" style="border-color:var(--para-dim);background:linear-gradient(135deg,var(--card),var(--card2));">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:1.8rem;">♿</div>
+        <div>
+          <div class="para-badge-inline" id="para-category-badge">Para Athlete</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.5;" id="para-info-text">Coaching, angles and benchmarks are adapted for your classification.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-shine"></div>
+    <div class="card-title">VinScore™</div>
+    <div class="vinscore-wrap">
+      <div class="vinscore-ring">
+        <svg viewBox="0 0 156 156">
+          <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00c95d"/><stop offset="100%" stop-color="#00e676"/></linearGradient></defs>
+          <circle class="track" cx="78" cy="78" r="68"/>
+          <circle class="fill" id="score-arc" cx="78" cy="78" r="68"/>
+        </svg>
+        <div class="vinscore-num"><div class="num" id="score-display">0</div><div class="denom">/100</div></div>
+      </div>
+      <div class="level-badge" id="level-badge">⚡ Rookie</div>
+      <div class="streak-row">🔥 <span id="streak-display">0</span> Day Streak</div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="card-shine"></div><div class="stat-val" id="stat-form">—</div><div class="stat-key">Last Form Score</div></div>
+    <div class="stat-card"><div class="card-shine"></div><div class="stat-val" id="stat-sessions">0</div><div class="stat-key">Total Sessions</div></div>
+  </div>
+  <div class="card">
+    <div class="card-shine"></div>
+    <div class="card-title">Skill Progress</div>
+    <div class="prog-wrap"><div class="prog-label"><span id="skill-label-1">Technique</span><strong id="prog-bat">0%</strong></div><div class="prog-bar"><div class="prog-fill" id="fill-bat" style="width:0%"></div></div></div>
+    <div style="height:10px"></div>
+    <div class="prog-wrap"><div class="prog-label"><span>Consistency</span><strong id="prog-con">0%</strong></div><div class="prog-bar"><div class="prog-fill" id="fill-con" style="width:0%"></div></div></div>
+    <div style="height:10px"></div>
+    <div class="prog-wrap"><div class="prog-label"><span>Overall Fitness</span><strong id="prog-fit">0%</strong></div><div class="prog-bar"><div class="prog-fill" id="fill-fit" style="width:0%"></div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-shine"></div>
+    <div class="card-title">VinScore™ Breakdown</div>
+    <div class="breakdown-row"><div class="bd-icon" style="background:rgba(0,230,118,0.08);">🎯</div><div class="bd-info"><div class="bd-name">Form Accuracy</div><div class="bd-desc">60% weight · from AI video analysis</div></div><div class="bd-val" id="bd-form">—</div></div>
+    <div class="breakdown-row"><div class="bd-icon" style="background:rgba(255,202,40,0.08);">🔥</div><div class="bd-info"><div class="bd-name">Streak Bonus</div><div class="bd-desc">+2 pts per consecutive day</div></div><div class="bd-val" id="bd-streak" style="color:var(--amber)">+0</div></div>
+    <div class="breakdown-row"><div class="bd-icon" style="background:rgba(64,196,255,0.08);">📈</div><div class="bd-info"><div class="bd-name">Consistency</div><div class="bd-desc">Based on total sessions logged</div></div><div class="bd-val" id="bd-consistency" style="color:var(--blue)">—</div></div>
+    <div style="margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;">Formula</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--green);">VinScore = (Form × 0.6) + (Streak × 2) · max 100</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎮 Simulate a Session</div>
+    <div style="font-size:0.78rem;color:var(--text-dim);">Enter a form score to update VinScore live.</div>
+    <div class="sim-row">
+      <input class="sim-inp" id="sim-score" type="number" min="0" max="100" value="78"/>
+      <button class="btn btn-outline" style="flex:1;padding:10px;" onclick="simulateSession()">Log Session</button>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="switchScreen('coach')">Chat with Vinetra Coach →</button>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-shine"></div>
+    <div class="card-title">🏆 Leaderboard</div>
+    <div class="lb-toggle">
+      <button class="lb-tog active" onclick="toggleLBDashboard(this,'week')">This Week</button>
+      <button class="lb-tog" onclick="toggleLBDashboard(this,'alltime')">All Time</button>
+      <button class="lb-tog para-tog" onclick="toggleLBDashboard(this,'para')">♿ Para</button>
+    </div>
+    <div class="lb-list" id="dashboard-lb-list"></div>
+    <div style="margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Your Standing</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-family:'Poppins',sans-serif;font-weight:800;font-size:1.1rem;" id="dashboard-your-rank-txt">—</div><div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);margin-top:2px;">Current Rank</div></div>
+        <div style="text-align:right;"><div style="font-family:'Poppins',sans-serif;font-weight:800;font-size:1.5rem;color:var(--green);" id="dashboard-your-score-txt">—</div><div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);margin-top:2px;">VinScore</div></div>
+      </div>
+    </div>
+    <button class="btn btn-outline" style="margin-top:12px;" onclick="shareWithFriends()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+      Share with friends
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: ANALYZE ═══ -->
+<div class="screen" id="screen-analyze">
+  <div class="section-label">Form Analysis</div>
+  <div class="section-sub">AI-powered joint angle detection + coaching</div>
+  <div class="card" style="padding:0;overflow:visible;">
+    <div class="card-shine"></div>
+    <div style="padding:18px 18px 0;">
+      <div class="mediapipe-badge">⚡ MediaPipe Pose · Real-time joint angle detection</div>
+      <div id="para-angle-notice" style="display:none;margin-bottom:12px;">
+        <div class="para-badge-inline">♿ Adaptive Angle Benchmarks Active</div>
+        <div style="font-size:0.72rem;color:var(--text-dim);">Ideal ranges adjusted for your sport classification and disability category.</div>
+      </div>
+      <div class="card-title">📹 Upload Practice Video</div>
+      <div class="upload-zone" id="upload-zone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <input type="file" id="video-input" accept="video/*" onchange="handleVideoSelect(event)"/>
+        <div class="uz-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.069A1 1 0 0121 8.868V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1h4m6-9l-4 2-4-2m8 0v10m0 0l-4-2m4 2l4-2"/></svg></div>
+        <div class="uz-title">Tap to upload or drag & drop</div>
+        <div class="uz-sub">MP4, MOV, AVI · Max 50MB · Film full body from the side</div>
+      </div>
+    </div>
+    <div class="video-preview" id="video-preview" style="margin:14px 18px 0;">
+      <video id="preview-player" controls></video>
+      <div class="vp-overlay">
+        <span class="vp-name" id="vp-filename">video.mp4</span>
+        <span class="vp-remove" onclick="clearVideo()" title="Remove">✕</span>
+      </div>
+    </div>
+    <div id="analysis-options" style="display:none;padding:14px 18px 0;">
+      <div class="field-label" style="margin-bottom:8px;">Focus area</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="chip" id="focus-overall" onclick="setFocus('overall',this)" style="border-color:var(--green-dim);color:var(--green);background:var(--green-subtle);">Overall Form</button>
+        <button class="chip" id="focus-stance" onclick="setFocus('stance',this)">Stance & Balance</button>
+        <button class="chip" id="focus-footwork" onclick="setFocus('footwork',this)">Footwork</button>
+        <button class="chip" id="focus-arm" onclick="setFocus('arm',this)">Arm / Bat Swing</button>
+        <button class="chip" id="focus-follow" onclick="setFocus('follow',this)">Follow-Through</button>
+      </div>
+      <textarea id="analysis-note" class="chat-inp" rows="2" placeholder="Optional: Add context (e.g. 'This is my pull shot, I feel off-balance...')" style="width:100%;margin-bottom:14px;"></textarea>
+      <button class="btn btn-primary" id="analyze-btn" onclick="analyzeVideo()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707-.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        Analyze Form with AI + Angles
+      </button>
+    </div>
+    <div style="height:18px;"></div>
+  </div>
+
+  <div class="analysis-progress" id="analysis-progress">
+    <div class="card-title">🔍 Analyzing your video…</div>
+    <div class="progress-steps">
+      <div class="progress-step" id="ps-upload"><div class="ps-dot">1</div><span>Loading video</span></div>
+      <div class="progress-step" id="ps-pose"><div class="ps-dot">2</div><span>Running MediaPipe Pose detection</span></div>
+      <div class="progress-step" id="ps-angles"><div class="ps-dot">3</div><span>Calculating joint angles</span></div>
+      <div class="progress-step" id="ps-analyze"><div class="ps-dot">4</div><span>Sending frames + angles to Groq Vision AI</span></div>
+      <div class="progress-step" id="ps-score"><div class="ps-dot">5</div><span>Generating coaching report</span></div>
+    </div>
+  </div>
+
+  <div id="pose-frames-section" style="display:none;">
+    <div class="card"><div class="card-shine"></div><div class="card-title">🦴 Pose Detection — Annotated Frames</div><div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:12px;">Green dots = joints in ideal range · Red dots = joints needing correction</div><div class="pose-frames-grid" id="pose-frames-grid"></div></div>
+    <div class="card"><div class="card-shine"></div><div class="card-title">📐 Joint Angle Measurements</div><div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:12px;">Averaged across all 4 captured frames</div><div id="angle-status-list"></div><table class="angle-table" id="angle-table"><thead><tr><th>Joint</th><th>Measured</th><th>Ideal Range</th><th>Status</th></tr></thead><tbody id="angle-table-body"></tbody></table></div>
+  </div>
+
+  <div class="analysis-result" id="analysis-result">
+    <div class="card-shine"></div>
+    <div class="ar-score-row">
+      <div id="confidence-badge" class="tag"></div>
+      <div class="ar-score-circle"><div class="ar-score-num" id="ar-score-num">—</div><div class="ar-score-denom">/100</div></div>
+      <div><div class="ar-title" id="ar-title">Form Analysis Complete</div><div class="ar-verdict" id="ar-verdict"></div></div>
+    </div>
+    <div class="prog-wrap"><div class="prog-label"><span>Balance</span><strong id="score-balance"></strong></div><div class="prog-bar"><div class="prog-fill" id="fill-balance"></div></div></div>
+    <div class="prog-wrap"><div class="prog-label"><span>Footwork</span><strong id="score-footwork"></strong></div><div class="prog-bar"><div class="prog-fill" id="fill-footwork"></div></div></div>
+    <div class="prog-wrap"><div class="prog-label"><span>Swing</span><strong id="score-swing"></strong></div><div class="prog-bar"><div class="prog-fill" id="fill-swing"></div></div></div>
+    <div class="prog-wrap"><div class="prog-label"><span>Follow Through</span><strong id="score-follow"></strong></div><div class="prog-bar"><div class="prog-fill" id="fill-follow"></div></div></div>
+    <div class="ar-section"><div class="ar-section-label">✅ Strengths</div><div id="ar-strengths"></div></div>
+    <div class="ar-section"><div class="ar-section-label">⚠️ Areas to Improve</div><div id="ar-issues"></div></div>
+    <div class="ar-section"><div class="ar-section-label">🎯 Drills & Corrections</div><div id="ar-drills"></div></div>
+    <div class="ar-actions">
+      <button class="btn btn-ghost" onclick="clearVideo();document.getElementById('analysis-result').classList.remove('show');document.getElementById('pose-frames-section').style.display='none';">Analyze Another</button>
+      <button class="btn btn-primary" onclick="saveAndChatAnalysis()">Save & Ask Coach →</button>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title">📐 For Best Results</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="breakdown-row"><div class="bd-icon" style="background:rgba(0,230,118,0.08);">📱</div><div class="bd-info"><div class="bd-name">Film from the Side</div><div class="bd-desc">Side angle lets MediaPipe detect all body landmarks accurately</div></div></div>
+      <div class="breakdown-row"><div class="bd-icon" style="background:rgba(255,202,40,0.08);">🌞</div><div class="bd-info"><div class="bd-name">Good Lighting</div><div class="bd-desc">Bright uniform light = better pose detection accuracy</div></div></div>
+      <div class="breakdown-row"><div class="bd-icon" style="background:rgba(179,136,255,0.08);">♿</div><div class="bd-info"><div class="bd-name">Para Athletes</div><div class="bd-desc">Wheelchair users: film at a slight angle to capture both wheels and upper body. Prosthetic users: full-length shot preferred.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: COACH ═══ -->
+<div class="screen" id="screen-coach">
+  <div class="section-label">Vinetra Coach</div>
+  <div class="section-sub" id="coach-sub">Your 24/7 AI sport mentor</div>
+  <div class="coach-tabs">
+    <button class="ctab active" id="ctab-chat" onclick="switchCoachTab('chat')">💬 Chat</button>
+    <button class="ctab" id="ctab-nutrition" onclick="switchCoachTab('nutrition')">🥗 Nutrition</button>
+    <button class="ctab" id="ctab-recovery" onclick="switchCoachTab('recovery')">🛌 Recovery</button>
+    <button class="ctab" id="ctab-drills" onclick="switchCoachTab('drills')">🏏 Drills</button>
+    <button class="ctab" id="ctab-mentor" onclick="switchCoachTab('mentor')">🩺 Mentor</button>
+    <button class="ctab" id="ctab-para" onclick="switchCoachTab('para')" style="display:none;">♿ Para Guide</button>
+  </div>
+
+  <div id="tab-chat">
+    <div id="api-notice" style="display:none;margin-bottom:14px;">
+      <div class="card"><div class="card-title">🔑 Groq API Key Required</div>
+        <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:10px;">Get a free key at <strong>console.groq.com</strong></div>
+        <div class="input-row"><input class="inp" id="api-key-inp" type="password" placeholder="gsk_..."/><button class="inp-btn" onclick="saveApiKey()">Save</button></div>
+      </div>
+    </div>
+    <div class="chat-area" id="chat-area">
+      <div class="msg ai"><div class="msg-hdr">Vinetra Coach</div>Hey! I'm your personal AI coach. I have full joint angle data from your form analysis, and I'm also aware of your disability category and classification — so my advice is adapted for you specifically. Upload a practice video in the Analyze tab to get started 🎯</div>
+    </div>
+    <div class="chip-row" id="quick-chips"></div>
+    <div class="chat-inp-wrap">
+      <textarea class="chat-inp" id="chat-inp" rows="1" placeholder="Ask your coach anything…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+      <button class="send-btn" onclick="sendMsg()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9-7-9-7v14z"/></svg></button>
+    </div>
+  </div>
+
+  <div id="tab-nutrition" style="display:none;">
+    <div class="card"><div class="card-shine"></div><div class="card-title">Daily Nutrition Plan</div><div id="nut-profile-note" style="font-size:0.78rem;color:var(--text-dim);margin-bottom:14px;"></div><div class="nut-grid" id="nut-grid"></div></div>
+    <div class="card"><div class="card-shine"></div><div class="card-title">Meal Schedule</div><div id="meal-list"></div></div>
+    <div class="card"><div class="card-shine"></div><div class="card-title">💧 Hydration Strategy</div><div id="hydration-info" style="font-size:0.82rem;color:var(--text-dim);line-height:1.7;"></div></div>
+    <div id="para-nutrition-card" style="display:none;">
+      <div class="card" style="border-color:var(--para-dim);"><div class="card-shine" style="background:linear-gradient(90deg,transparent,var(--para-glow),transparent);"></div><div class="card-title" style="color:var(--para);">♿ Para Athlete Nutrition Notes</div><div id="para-nutrition-notes" style="font-size:0.82rem;color:var(--text-dim);line-height:1.7;"></div></div>
+    </div>
+  </div>
+
+  <div id="tab-recovery" style="display:none;">
+    <div class="card"><div class="card-shine"></div><div class="card-title">Post-Session Recovery Plan</div><div id="recovery-list"></div></div>
+    <div class="card"><div class="card-shine"></div><div class="card-title">Sleep & Rest Guidelines</div><div id="sleep-info" style="font-size:0.82rem;color:var(--text-dim);line-height:1.7;"></div></div>
+    <div class="card" style="border-color:rgba(255,82,82,0.25);"><div class="card-title" style="color:var(--red);">⚠️ Injury Prevention</div><div id="injury-info" style="font-size:0.82rem;color:var(--text-dim);line-height:1.7;"></div></div>
+    <div id="para-recovery-card" style="display:none;">
+      <div class="card" style="border-color:var(--para-dim);"><div class="card-title" style="color:var(--para);">♿ Para-Specific Recovery</div><div id="para-recovery-notes" style="font-size:0.82rem;color:var(--text-dim);line-height:1.7;"></div></div>
+    </div>
+  </div>
+
+  <div id="tab-drills" style="display:none;">
+    <div class="card"><div class="card-shine"></div><div class="card-title" id="drills-title">Recommended Drills</div><div id="drills-list"></div></div>
+    <button class="btn btn-outline" onclick="generateAIDrills()">Generate Custom AI Drills →</button>
+  </div>
+
+  <div id="tab-mentor" style="display:none;">
+    <div class="card">
+      <div class="card-shine"></div>
+      <div class="card-title">Mentor Connect</div>
+      <div class="mentor-toggle">
+        <button class="mentor-mode-btn active" id="mentor-mode-athlete" onclick="showMentorMode('athlete')">Athlete view</button>
+        <button class="mentor-mode-btn" id="mentor-mode-coach" onclick="showMentorMode('coach')">Coach view</button>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-dim);">
+        Connect with <strong>professional judges & mentors</strong> for 1:1 guidance, or as a coach review your enrolled athletes with performance insights.
+      </div>
+    </div>
+
+    <!-- Athlete view: list of judges/mentors -->
+    <div id="mentor-athlete-view">
+      <div class="card">
+        <div class="card-shine"></div>
+        <div class="card-title">Available judges</div>
+        <div id="mentor-athlete-list" class="mentor-list"></div>
+      </div>
+    </div>
+
+    <!-- Coach view: athlete requests + enrolled players -->
+    <div id="mentor-coach-view" style="display:none;">
+      <div class="card">
+        <div class="card-shine"></div>
+        <div class="card-title">Athlete requests</div>
+        <div id="mentor-requests"></div>
+      </div>
+      <div class="card">
+        <div class="card-shine"></div>
+        <div class="card-title">Enrolled players · performance</div>
+        <div id="mentor-players"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Para Guide Tab (NEW) -->
+  <div id="tab-para" style="display:none;">
+    <div class="card" style="border-color:var(--para-dim);background:linear-gradient(135deg,var(--card),var(--card2));">
+      <div class="card-shine" style="background:linear-gradient(90deg,transparent,var(--para-glow),transparent);"></div>
+      <div class="card-title" style="color:var(--para);">♿ Your Para Athlete Guide</div>
+      <div id="para-guide-content"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏆 Paralympic Pathway</div>
+      <div id="para-pathway-content"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Classification Guide</div>
+      <div id="para-classification-guide"></div>
+    </div>
+    <button class="btn btn-outline" style="border-color:var(--para-dim);color:var(--para);margin-bottom:10px;" onclick="quickAsk('Give me a complete para athlete training plan for ' + state.sport + ' at ' + state.skill + ' level, adapted for ' + (state.paraCategory || 'a para athlete'))">
+      Generate My Para Training Plan →
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: RECOVERY ═══ -->
+<div class="screen" id="screen-recovery">
+  <div class="section-label">🩺 Recovery</div>
+  <div class="section-sub">Injury input, AI recovery plan & progress tracker</div>
+
+  <!-- 1. Injury Input Form -->
+  <div class="rec-form-card">
+    <div class="card-title">Injury Input</div>
+    <div class="field"><label class="field-label">Injury type</label><input class="field-inp" id="rec-injury-type" placeholder="e.g. Ankle sprain, lower back strain, knee tendinitis"/></div>
+    <div class="field"><label class="field-label">Severity</label>
+      <select class="field-select" id="rec-severity">
+        <option value="mild">Mild</option><option value="moderate">Moderate</option><option value="severe">Severe</option><option value="chronic">Chronic</option>
+      </select>
+    </div>
+    <div class="field"><label class="field-label">Days since injury</label><input class="field-inp" id="rec-days-since" type="number" placeholder="e.g. 3" min="0"/></div>
+    <div class="field"><label class="field-label">Pre-existing conditions (optional)</label><input class="field-inp" id="rec-preexisting" placeholder="e.g. Previous ACL, asthma"/></div>
+    <div class="field"><label class="field-label">Context</label><textarea class="field-inp" id="rec-context" rows="3" placeholder="How it happened, sport, what aggravates it, current limitations…"></textarea></div>
+    <button class="btn btn-primary" id="rec-generate-btn" onclick="generateRecoveryPlan()">Generate Recovery Plan</button>
+    <div id="rec-generate-status" style="display:none;margin-top:10px;font-size:0.8rem;color:var(--text-dim);"></div>
+  </div>
+
+  <!-- 2. AI-Generated Recovery Plan (4 cards) -->
+  <div id="rec-plan-wrap" class="rec-plan-section">
+    <div class="card">
+      <div class="card-shine"></div>
+      <div class="card-title">Things to Keep in Mind</div>
+      <div id="rec-mindpoints"></div>
+    </div>
+    <div class="card">
+      <div class="card-shine"></div>
+      <div class="card-title">Recovery Timeline</div>
+      <div id="rec-timeline-chronic" style="display:none;margin-bottom:10px;"><span class="tag" style="background:var(--amber);color:#000;border-color:var(--amber);">Management guide (chronic)</span></div>
+      <div id="rec-timeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-shine"></div>
+      <div class="card-title">Exercise Protocol</div>
+      <div id="rec-exercises"></div>
+    </div>
+    <div class="card">
+      <div class="card-shine"></div>
+      <div class="card-title">Personalised Diet Plan</div>
+      <div id="rec-diet"></div>
+    </div>
+  </div>
+
+  <!-- 3. Progress Tracker -->
+  <div class="card">
+    <div class="card-shine"></div>
+    <div class="card-title">Progress Tracker (last 30 days)</div>
+    <div class="rec-add-log">
+      <div class="field"><label class="field-label">Date</label><input class="field-inp" id="rec-log-date" type="date"/></div>
+      <div class="field"><label class="field-label">Pain level (1–10)</label><input class="field-inp" id="rec-log-pain" type="number" min="1" max="10" placeholder="1–10"/></div>
+      <div class="field"><label class="field-label">Exercises completed</label><input class="field-inp" id="rec-log-exercises" placeholder="e.g. Phase 1 stretches, 2 sets"/></div>
+      <div class="field"><label class="field-label">Notes</label><input class="field-inp" id="rec-log-notes" placeholder="Optional notes"/></div>
+      <button class="btn btn-outline" onclick="addRecoveryLog()" style="margin-top:10px;">Add log</button>
+    </div>
+    <div id="rec-log-list"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: MARKET ═══ -->
+<div class="screen" id="screen-market">
+  <div class="section-label">Sports Market</div>
+  <div class="section-sub">Premium gear for every athlete</div>
+  <div class="mkt-toggle">
+    <button class="mkt-btn active" id="tog-online" onclick="filterMarket('online')">🛒 Online Shop</button>
+    <button class="mkt-btn" id="tog-offline" onclick="filterMarket('offline')">📍 Nearby</button>
+    <button class="mkt-btn" id="tog-para-equip" onclick="filterMarket('para')">♿ Para Gear</button>
+  </div>
+  <div class="chip-row" id="category-chips">
+    <div class="chip active" onclick="filterCategory('all',this)">All</div>
+    <div class="chip" onclick="filterCategory('Cricket',this)">🏏 Cricket</div>
+    <div class="chip" onclick="filterCategory('Fitness',this)">💪 Fitness</div>
+    <div class="chip" onclick="filterCategory('Nutrition',this)">🥛 Nutrition</div>
+    <div class="chip" onclick="filterCategory('Footwear',this)">👟 Footwear</div>
+    <div class="chip" onclick="filterCategory('Wearables',this)">⌚ Wearables</div>
+  </div>
+  <div class="equip-grid" id="equip-grid"></div>
+</div>
+
+<!-- ═══ SCREEN: NEWS ═══ -->
+<div class="screen" id="screen-news">
+  <div class="section-label">Sports News</div>
+  <div class="section-sub">Latest updates & opportunities worldwide</div>
+  <div class="mkt-toggle">
+    <button class="mkt-btn active" id="tog-news" onclick="filterNews('news')">📰 Latest News</button>
+    <button class="mkt-btn" id="tog-events" onclick="filterNews('events')">🏆 Events</button>
+    <button class="mkt-btn" id="tog-opportunities" onclick="filterNews('opportunities')">💼 Opportunities</button>
+    <button class="mkt-btn" id="tog-para-news" onclick="filterNews('para')">♿ Para</button>
+  </div>
+  <div id="news-list" class="news-list"></div>
+</div>
+
+<!-- ═══ SCREEN: LEADERBOARD ═══ -->
+<div class="screen" id="screen-leaderboard">
+  <div class="section-label">Leaderboard</div>
+  <div class="section-sub">See where you rank</div>
+  <div class="lb-toggle">
+    <button class="lb-tog active" onclick="toggleLB(this,'week')">This Week</button>
+    <button class="lb-tog" onclick="toggleLB(this,'alltime')">All Time</button>
+    <button class="lb-tog para-tog" onclick="toggleLB(this,'para')">♿ Para Athletes</button>
+  </div>
+  <div class="lb-list" id="lb-list"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-shine"></div>
+    <div class="card-title">Your Standing</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-family:'Poppins',sans-serif;font-weight:800;font-size:1.1rem;" id="your-rank-txt">—</div><div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);margin-top:2px;">Current Rank</div></div>
+      <div style="text-align:right;"><div style="font-family:'Poppins',sans-serif;font-weight:800;font-size:1.5rem;color:var(--green);" id="your-score-txt">—</div><div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);margin-top:2px;">VinScore</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-dashboard" onclick="switchScreen('dashboard')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span class="nav-label">Home</span></button>
+  <button class="nav-item" id="nav-analyze" onclick="switchScreen('analyze')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg><span class="nav-label">Analyze</span></button>
+  <button class="nav-item" id="nav-coach" onclick="switchScreen('coach')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg><span class="nav-label">Coach</span></button>
+  <button class="nav-item" id="nav-recovery" onclick="switchScreen('recovery')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg><span class="nav-label">Recovery</span></button>
+  <button class="nav-item" id="nav-news" onclick="switchScreen('news')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg><span class="nav-label">News</span></button>
+  <button class="nav-item" id="nav-market" onclick="switchScreen('market')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span class="nav-label">Market</span></button>
+</nav>
+
+<script src="script.js"></script>
+</body>
+</html>
+
